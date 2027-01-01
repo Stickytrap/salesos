@@ -129153,5 +129153,23 @@ ${L.length?`<div class="ac-s"><table><thead><tr><th>Cliente</th>${T.map(t=>(ST.t
   window.LOGOS_CLIENTES={vez,estado:()=>{ const o=Object.values(ler()); return {tentados:o.length,com:o.filter(x=>x.ok).length,corre}; }};
   setTimeout(vez,9000); setInterval(vez,60000);
 })();</script>
+<script>/* outlook-cloud.js · Tiago: a leitura diária do Outlook deixa um pacote na cloud (chave ponte:AAAA-MM-DD-HHMM);
+   a app junta-o à ficha de cada cliente e põe as ações em «À espera de ti». Nada se cria sozinho. */
+(function(){ let corre=false;
+  const pronto=()=>{ try{ return MOTOR.nome==='supabase'&&SUPA&&SJ.carregado&&DB&&DB.crm&&DB.crm.clientes.length&&window.SOS2PONTE&&window.V25; }catch(e){ return false; } };
+  async function vez(){ if(corre||!navigator.onLine||!pronto())return 0; corre=true; let n=0;
+    try{ DB.config=DB.config||{}; if(DB.config.emailAuto===undefined)DB.config.emailAuto=false;
+      const de='ponte:'+new Date(Date.now()-30*864e5).toISOString().slice(0,10), r=await SUPA.from('store').select('k').gte('k',de).lt('k','ponte:~').order('k');
+      if(r.error)throw r.error;
+      const ja=new Set((((DB.crm.meta||{}).ponte||{}).pacotes||[]).map(x=>x.id)), F=(r.data||[]).map(x=>x.k).filter(x=>/^ponte:\d{4}-\d{2}-\d{2}/.test(x)&&!ja.has(x));
+      let em=0,ac=0;
+      for(const k of F){ const g=await SUPA.from('store').select('v').eq('k',k).maybeSingle(); if(g.error||!g.data)continue;
+        let j=null; try{ j=JSON.parse(g.data.v); }catch(e){ continue; } j.id=k;
+        const R=SOS2PONTE.importarPonte(JSON.stringify(j),k); if(!R||R.erro){ console.warn('outlook',k,R&&R.erro); continue; }
+        n++; em+=R.emails||0; ac+=R.acoes||0; if(j.gerado&&!(DB.config.outlookLido>j.gerado))DB.config.outlookLido=j.gerado; }
+      if(n){ save(); toast('Outlook: '+em+(em===1?' email':' emails')+' nas fichas'+(ac?' e '+ac+' à tua espera':'')+'. Está na cloud.'); try{ const w=document.getElementById('sos2-frame').contentWindow; w.SOS&&w.SOS.refrescar&&w.SOS.refrescar(); }catch(e){} } }
+    catch(e){ console.warn('outlook',e); } finally{ corre=false; } return n; }
+  window.OUTLOOK_CLOUD={vez}; setTimeout(vez,12000); setInterval(vez,120000);
+})();</script>
 </body>
 </html>
